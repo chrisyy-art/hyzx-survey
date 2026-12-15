@@ -10,7 +10,7 @@ def request(path,method='GET',data=None,admin=False,origin=BASE):
  except urllib.error.HTTPError as e:return e.code,e.read()
 def records():return json.loads(request('/api/admin/responses',admin=True)[1])
 before=records();test_id=str(uuid.uuid4())
-body={'id':test_id,'survey':'web3','answers':{'q1':'满意','q2':'有重要参考价值','q3':['资金侧调研（家办）'],'q4':['响应更快'],'q5':'DELETE_TEST_'+test_id}}
+body={'id':test_id,'survey':'web3','answers':{'q1':'满意','q2':'有较好参考价值','q3':['资金侧调研（家办）'],'q4':['响应更快'],'q5':'DELETE_TEST_'+test_id}}
 assert request('/api/submit','POST',body)[0]==201
 assert records()['total']==before['total']+1
 for admin,origin in [(False,BASE),(True,'https://other.invalid')]:

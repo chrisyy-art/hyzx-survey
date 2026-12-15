@@ -16,7 +16,7 @@ for p in ['/api/admin/responses','/api/admin/export']:
 assert call('/api/admin/settings',{'slug':'web3','closed':True})[0]==403
 before=json.loads(call('/api/admin/responses',admin=True)[1])['total']
 for slug,option in [('web3','资金侧调研（家办）'),('minigames','Rezona 公司调研'),('ai-hardware','医疗可穿戴设备行业探索')]:
- body={'id':str(uuid.uuid4()),'survey':slug,'answers':{'q1':'满意','q2':'有重要参考价值','q3':[option],'q4':['响应更快'],'q5':'=TEST integration, 中文 "引号"\n第二行'}}
+ body={'id':str(uuid.uuid4()),'survey':slug,'answers':{'q1':'满意','q2':'有较好参考价值','q3':[option],'q4':['响应更快'],'q5':'=TEST integration, 中文 "引号"\n第二行'}}
  assert call('/api/submit',body,origin='https://other.invalid')[0]==403
  assert call('/api/submit',{**body,'answers':{}})[0]==400
  assert call('/api/submit',body)[0]==201

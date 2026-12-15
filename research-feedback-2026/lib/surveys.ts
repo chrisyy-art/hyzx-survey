@@ -26,7 +26,7 @@ export const surveys:Survey[]=[
         "required": true,
         "options": [
           "直接影响了关键决策",
-          "有重要参考价值",
+          "有较好参考价值",
           "有一些帮助",
           "帮助有限"
         ]
@@ -95,7 +95,7 @@ export const surveys:Survey[]=[
         "required": true,
         "options": [
           "直接影响了关键决策",
-          "有重要参考价值",
+          "有较好参考价值",
           "有一些帮助",
           "帮助有限"
         ]
@@ -108,6 +108,8 @@ export const surveys:Survey[]=[
         "options": [
           "WhileFun 东南亚市场和 GTM 策略调研",
           "Rezona 公司调研",
+          "Loopit公司调研",
+          "TapTap公司调研",
           "AI 短剧市场研究",
           "WhileFun 小游戏市场调研"
         ]
@@ -160,7 +162,7 @@ export const surveys:Survey[]=[
         "required": true,
         "options": [
           "直接影响了关键决策",
-          "有重要参考价值",
+          "有较好参考价值",
           "有一些帮助",
           "帮助有限"
         ]
@@ -208,3 +210,5 @@ export const surveys:Survey[]=[
   }
 ];
 export const findSurvey=(slug:string)=>surveys.find(s=>s.slug===slug);
+
+export function normalizeReferenceValue(value:string):string {return value==="有重要参考价值"?"有较好参考价值":value;}

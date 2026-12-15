@@ -1,9 +1,9 @@
 "use client";
 import {useEffect,useState} from "react";
-import type {Survey} from "../../../lib/surveys";
+import {normalizeReferenceValue,type Survey} from "../../../lib/surveys";
 export default function SurveyForm({survey,closed}:{survey:Survey;closed:boolean}){
  const [answers,setAnswers]=useState<Record<string,string|string[]>>({q1:"",q2:"",q3:[],q4:[],q5:"",other:""});const [id,setId]=useState("");const [ready,setReady]=useState(false);const [done,setDone]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [website,setWebsite]=useState("");const key='research-feedback-'+survey.slug;
- useEffect(()=>{let token=crypto.randomUUID();try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){if(saved.answers)setAnswers(saved.answers);if(saved.id)token=saved.id;setDone(!!saved.done)}}catch{}setId(token);setReady(true)},[key]);
+ useEffect(()=>{let token=crypto.randomUUID();try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){if(saved.answers)setAnswers({...saved.answers,q2:normalizeReferenceValue(saved.answers.q2||"")});if(saved.id)token=saved.id;setDone(!!saved.done)}}catch{}setId(token);setReady(true)},[key]);
  useEffect(()=>{if(ready)try{localStorage.setItem(key,JSON.stringify({id,answers,done}))}catch{}},[answers,id,done,key,ready]);
  function update(q:string,value:string|string[]){setAnswers(a=>({...a,[q]:value}));setError("")}
  async function submit(e:React.FormEvent){e.preventDefault();if(!ready||busy)return;setError("");for(const q of survey.questions.filter(q=>q.required)){const a=answers[q.id];if(!a||!a.length){setError('请完成第 '+q.id.slice(1)+' 题');document.getElementById(q.id)?.focus();return}}if((answers.q4 as string[]).includes('其他')&&!String(answers.other).trim()){setError('请填写其他建议');document.getElementById('other')?.focus();return}setBusy(true);try{const res=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,survey:survey.slug,answers,website})});const data=await res.json() as {error?:string};if(!res.ok)throw new Error(data.error||'提交失败，请重试');setDone(true);window.scrollTo({top:0,behavior:'smooth'})}catch(e){setError(e instanceof Error?e.message:'网络连接失败，请稍后重试')}finally{setBusy(false)}}
