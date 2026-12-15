@@ -1,0 +1,18 @@
+import {createRequire} from 'node:module';
+import {mkdir,cp,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+process.chdir(root);
+const basePath=process.env.BASE_PATH||'';if(basePath&&!/^\/[a-z0-9-]+$/.test(basePath))throw new Error('Invalid BASE_PATH');
+const sourceRoot=path.resolve(process.env.SOURCE_DIR||path.resolve(root,'..'));
+const require=createRequire(path.join(sourceRoot,'package.json'));const {build}=require('esbuild');
+await mkdir('dist/public/assets',{recursive:true});
+await build({entryPoints:['src/client.tsx'],bundle:true,minify:true,format:'esm',platform:'browser',outfile:'dist/public/assets/app.js',jsx:'automatic',alias:{'@survey':sourceRoot},nodePaths:[path.join(sourceRoot,'node_modules')],define:{'process.env.NODE_ENV':'"production"','__APP_BASE_PATH__':JSON.stringify(basePath)},plugins:[{name:'portable-link',setup(b){b.onLoad({filter:/\/app\/.*\.tsx$/},async(args)=>{if(!args.path.startsWith(sourceRoot+path.sep))return;const fs=await import('node:fs/promises');let contents=await fs.readFile(args.path,'utf8');contents=contents.replace('<a href="/signout-with-chatgpt?return_to=%2Fadmin" target="_top">退出登录</a>','<button data-feedback-logout="true">退出登录</button>');contents=contents.replaceAll("'/api/","'"+basePath+"/api/").replaceAll("'/s/","'"+basePath+"/s/").replaceAll('href="/admin"','href="'+basePath+'/admin"').replaceAll('href="/"','href="'+basePath+'/"');return {contents,loader:'tsx',resolveDir:path.dirname(args.path)}});b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'portable'}));b.onLoad({filter:/.*/,namespace:'portable'},()=>({contents:'import React from "react";export default function Link(props){return React.createElement("a",props)}',loader:'js',resolveDir:sourceRoot}))}}]});
+await build({entryPoints:['src/shared.ts'],bundle:true,format:'esm',platform:'node',outfile:'dist/shared.mjs',alias:{'@survey':sourceRoot},define:{'__APP_BASE_PATH__':JSON.stringify(basePath)}});
+await cp(path.join(sourceRoot,'app/globals.css'),'dist/public/assets/style.css');
+const fs=await import('node:fs/promises');await fs.appendFile('dist/public/assets/style.css','\n.dash-top [data-feedback-logout]{margin-left:24px;font-size:14px;color:var(--muted)}\n');
+for(const f of ['server.mjs','scripts/password.mjs','scripts/backup.mjs','scripts/import.mjs'])await cp(f,'dist/'+path.basename(f));
+await writeFile('dist/public/index.html','<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="2026年行研支持反馈"><title>2026 行研支持反馈</title><link rel="stylesheet" href="'+basePath+'/assets/style.css"><script type="module" src="'+basePath+'/assets/app.js"></script></head><body><div id="root"></div></body></html>');
+await writeFile('dist/package.json',JSON.stringify({name:'research-feedback-selfhost',private:true,type:'module',engines:{node:'>=24.0.0'},scripts:{start:'node --env-file=.env server.mjs'}},null,2));
+console.log('Self-hosted build ready: dist/ (Node.js 24+, no runtime npm dependencies)');

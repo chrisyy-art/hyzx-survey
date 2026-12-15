@@ -1,0 +1,24 @@
+[Unit]
+Description=2026 Research Feedback Surveys
+After=network.target
+
+[Service]
+Type=simple
+User=research-feedback
+Group=research-feedback
+WorkingDirectory=/opt/research-feedback/current
+EnvironmentFile=/etc/research-feedback.env
+ExecStart=/opt/research-feedback/runtime/bin/node server.mjs
+Restart=on-failure
+RestartSec=5
+StateDirectory=research-feedback
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/research-feedback
+
+[Install]
+WantedBy=multi-user.target

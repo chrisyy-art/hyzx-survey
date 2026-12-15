@@ -1,0 +1,14 @@
+[Unit]
+Description=Back up research feedback SQLite database
+After=research-feedback.service
+
+[Service]
+Type=oneshot
+User=research-feedback
+Group=research-feedback
+UMask=0077
+ExecStart=/bin/sh -ec 'mkdir -p /var/lib/research-feedback/backups; /opt/research-feedback/runtime/bin/node /opt/research-feedback/current/backup.mjs /var/lib/research-feedback/feedback.sqlite /var/lib/research-feedback/backups/feedback-$(date +%%Y%%m%%d-%%H%%M%%S).sqlite'
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/research-feedback
