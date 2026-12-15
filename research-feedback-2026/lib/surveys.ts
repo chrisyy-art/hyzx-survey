@@ -74,7 +74,7 @@ export const surveys:Survey[]=[
     "slug": "minigames",
     "name": "小游戏",
     "title": "2026年行研支持反馈（小游戏）",
-    "intro": "各位好～今年行研陪着小游戏业务一起做了 4 份调研：围绕 WhileFun 看了小游戏市场、东南亚市场和 GTM 策略，研究了 Rezona 这家公司，还顺带摸了摸 AI 短剧市场。想占用你 1 分钟聊聊感受，帮我们明年做得更好，谢谢！",
+    "intro": "各位好～今年行研陪着小游戏业务一起做了 4 份调研：围绕 WhileFun 看了小游戏市场、东南亚市场和 GTM 策略，研究了Rezona、Loopit、TapTap等公司，还顺带摸了摸 AI 短剧市场。想占用你 1 分钟聊聊感受，帮我们明年做得更好，谢谢！",
     "questions": [
       {
         "id": "q1",
